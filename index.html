@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1142918HW07 - Othello EDM Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 雙場景背景音樂：請自行放入同資料夾 -->
+    <audio id="lobby-bgm-audio" src="lobby-bgm.mp3" preload="auto"></audio>
+    <audio id="game-bgm-audio" src="bgm.mp3" preload="auto"></audio>
+
+    <!-- EDM 動態背景 -->
+    <div class="edm-bg" aria-hidden="true">
+        <div class="cyber-grid"></div>
+        <div class="glow-orb orb-cyan"></div>
+        <div class="glow-orb orb-magenta"></div>
+        <div class="equalizer-bg">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <!-- 右上角音效控制（上下排列：BGM 在上、SFX 在下） -->
+    <div class="audio-controls">
+        <button id="btn-bgm-toggle" type="button" class="audio-btn active" title="切換背景音樂">
+            <span class="dot"></span> BGM: ON
+        </button>
+        <button id="btn-sfx-toggle" type="button" class="audio-btn active" title="切換下棋音效">
+            <span class="dot"></span> SFX: ON
+        </button>
+    </div>
+
+    <!-- 落子手部動畫圖層 -->
+    <div id="hand-layer" class="hand-layer" aria-hidden="true">
+        <div id="move-hand" class="move-hand">
+            <div id="hand-held-disc" class="hand-held-disc disc-black-design">
+                <span class="core-ring"></span>
+                <span class="core-emblem"></span>
+            </div>
+            <svg class="hand-svg" viewBox="0 0 140 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="handFillPlayer" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#19335c"/>
+                        <stop offset="55%" stop-color="#0d1736"/>
+                        <stop offset="100%" stop-color="#070a1c"/>
+                    </linearGradient>
+                    <linearGradient id="handFillAi" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4d1857"/>
+                        <stop offset="55%" stop-color="#220c36"/>
+                        <stop offset="100%" stop-color="#0e061c"/>
+                    </linearGradient>
+                </defs>
+                <path class="hand-body" d="
+                    M 44 198
+                    L 40 132
+                    C 24 120, 18 98, 22 78
+                    C 25 65, 36 62, 42 74
+                    L 43 52
+                    C 43 32, 46 14, 55 12
+                    C 63 11, 66 26, 65 48
+                    L 66 30
+                    C 68 15, 78 14, 80 30
+                    L 81 66
+                    C 88 54, 97 38, 106 42
+                    C 114 46, 108 68, 99 86
+                    C 95 108, 92 128, 90 142
+                    L 88 198 Z" />
+                <path class="hand-detail" d="M 48 92 L 79 92 M 52 114 L 84 114 M 50 148 L 80 148 M 56 148 L 56 190 M 74 148 L 74 190" />
+                <circle class="hand-tip" cx="55" cy="19" r="4.5" />
+                <circle class="hand-tip" cx="73" cy="22" r="4" />
+                <circle class="hand-tip" cx="103" cy="48" r="4.5" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- ==================== 畫面一：遊戲大廳 ==================== -->
+    <section id="screen-lobby" class="screen active">
+        <div class="lobby-card">
+            <div class="lobby-badge">1142918HW07 // NEON ARENA</div>
+            <h1 class="lobby-title">OTHELLO</h1>
+            <p class="lobby-subtitle">ELECTRONIC DANCE EDITION • 玩家先手 vs 電腦後手</p>
+
+            <div class="lobby-discs-preview">
+                <div class="preview-item">
+                    <div class="disc-icon disc-black-design">
+                        <span class="core-ring"></span>
+                        <span class="core-emblem"></span>
+                    </div>
+                    <span class="preview-label cyan-text">黑子 • 玩家先手</span>
+                </div>
+                <div class="vs-badge">VS</div>
+                <div class="preview-item">
+                    <div class="disc-icon disc-white-design">
+                        <span class="core-ring"></span>
+                        <span class="core-emblem"></span>
+                    </div>
+                    <span class="preview-label magenta-text">白子 • 電腦後手</span>
+                </div>
+            </div>
+
+            <div class="lobby-buttons">
+                <button id="btn-start" type="button" class="edm-btn btn-primary">▶ 開始遊戲</button>
+                <button id="btn-intro" type="button" class="edm-btn btn-secondary">✦ 遊戲介紹</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 遊戲介紹彈窗 -->
+    <div id="modal-intro" class="modal-overlay" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>✦ 遊戲介紹 // HOW TO PLAY</h2>
+                <button id="btn-close-intro" type="button" class="modal-close" aria-label="關閉">✕</button>
+            </div>
+            <div class="modal-body">
+                <ul>
+                    <li><strong>陣營配置：</strong>玩家執<span class="cyan-text">黑子（先手）</span>，電腦執<span class="magenta-text">白子（後手）</span>，內建 64-bit Bitboard 宗師搜尋與終局算死 AI。</li>
+                    <li><strong>翻棋規則：</strong>落子時必須在橫、直或斜向夾住對方棋子，被夾住的棋子會以 3D 霓虹動畫翻轉為己方顏色。</li>
+                    <li><strong>預定被提子提示：</strong>滑鼠移到可落子的亮點上，棋盤會以<span class="yellow-text">脈衝瞄準光環</span>高亮所有即將被翻轉的敵方白子並顯示翻棋數。</li>
+                    <li><strong>勝負判定：</strong>無子可下將自動 PASS；當雙方皆無合法步或棋盤填滿時進入結算頁面，棋子較多者獲勝！</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-intro-ok" type="button" class="edm-btn btn-primary btn-sm">了解，準備開戰！</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 畫面二：16:9 遊戲主畫面 ==================== -->
+    <section id="screen-game" class="screen">
+        <div class="game-stage">
+            <!-- 上方：黑子和白子的比例移動表 -->
+            <header class="ratio-bar-section">
+                <div class="ratio-label ratio-left">
+                    <span class="mini-disc disc-black-design"></span>
+                    <span class="ratio-text cyan-text">黑</span>
+                    <span id="ratio-black-pct" class="ratio-pct">50%</span>
+                </div>
+
+                <div class="ratio-track">
+                    <div id="ratio-black-fill" class="ratio-fill-black" style="width: 50%;"></div>
+                    <div id="ratio-spark" class="ratio-spark" style="left: 50%;"></div>
+                    <div id="ratio-white-fill" class="ratio-fill-white" style="width: 50%;"></div>
+                </div>
+
+                <div class="ratio-label ratio-right">
+                    <span id="ratio-white-pct" class="ratio-pct">50%</span>
+                    <span class="ratio-text magenta-text">白</span>
+                    <span class="mini-disc disc-white-design"></span>
+                </div>
+            </header>
+
+            <!-- 主體區：左棋盤 / 右資訊與按鈕 -->
+            <main class="game-main">
+                <div class="board-area">
+                    <div class="board-frame">
+                        <div class="coords-row" id="coords-top"></div>
+                        <div class="board-middle">
+                            <div class="coords-col" id="coords-left"></div>
+                            <div id="board" class="othello-board" role="grid" aria-label="Othello 棋盤"></div>
+                            <div class="coords-col" id="coords-right"></div>
+                        </div>
+                        <div class="coords-row" id="coords-bottom"></div>
+                    </div>
+                </div>
+
+                <aside class="side-panel">
+                    <div class="players-box">
+                        <div id="card-black" class="player-card active-turn">
+                            <div class="disc-icon disc-black-design">
+                                <span class="core-ring"></span>
+                                <span class="core-emblem"></span>
+                            </div>
+                            <div class="player-meta">
+                                <div class="player-title cyan-text">玩家</div>
+                                <div class="player-role">黑子 • 先手</div>
+                            </div>
+                            <div class="player-colon">：</div>
+                            <div id="score-black" class="player-score cyan-text">2</div>
+                        </div>
+
+                        <div id="card-white" class="player-card">
+                            <div class="disc-icon disc-white-design">
+                                <span class="core-ring"></span>
+                                <span class="core-emblem"></span>
+                            </div>
+                            <div class="player-meta">
+                                <div class="player-title magenta-text">
+                                    電腦
+                                    <span id="ai-thinking-badge" class="thinking-badge">計算中</span>
+                                </div>
+                                <div class="player-role">白子 • 後手</div>
+                            </div>
+                            <div class="player-colon">：</div>
+                            <div id="score-white" class="player-score magenta-text">2</div>
+                        </div>
+                    </div>
+
+                    <div class="status-ticker">
+                        <div id="status-message" class="status-text">輪到玩家落子（請點擊亮點）</div>
+                        <div id="advantage-text" class="advantage-sub">局勢評估：目前雙方均勢</div>
+                    </div>
+
+                    <div class="control-buttons">
+                        <button id="btn-undo" type="button" class="edm-btn btn-cyan-outline" disabled>↩ 悔棋</button>
+                        <button id="btn-restart" type="button" class="edm-btn btn-purple-outline">↻ 重新開始新局</button>
+                        <button id="btn-back-lobby" type="button" class="edm-btn btn-magenta-outline">⌂ 回到大廳</button>
+                    </div>
+                </aside>
+            </main>
+        </div>
+
+        <div id="toast-banner" class="toast-banner" aria-live="polite"></div>
+    </section>
+
+    <!-- ==================== 畫面三：結算頁面 ==================== -->
+    <section id="screen-result" class="screen">
+        <div class="result-card">
+            <div class="result-badge">MATCH COMPLETE // 1142918HW07</div>
+            <h2 id="result-title" class="result-title">PLAYER WINS!</h2>
+            <p id="result-subtitle" class="result-subtitle">玩家擊敗了宗師級電腦 AI！</p>
+
+            <div class="result-scores">
+                <div class="result-side">
+                    <div class="disc-icon disc-black-design large">
+                        <span class="core-ring"></span>
+                        <span class="core-emblem"></span>
+                    </div>
+                    <div class="result-label cyan-text">黑子（玩家）</div>
+                    <div class="result-count cyan-text"><span id="result-black-count">32</span> <small>顆</small></div>
+                </div>
+
+                <div class="result-divider">:</div>
+
+                <div class="result-side">
+                    <div class="disc-icon disc-white-design large">
+                        <span class="core-ring"></span>
+                        <span class="core-emblem"></span>
+                    </div>
+                    <div class="result-label magenta-text">白子（電腦）</div>
+                    <div class="result-count magenta-text"><span id="result-white-count">32</span> <small>顆</small></div>
+                </div>
+            </div>
+
+            <div class="result-bar-wrap">
+                <div id="result-bar-black" class="ratio-fill-black" style="width: 50%;"></div>
+                <div id="result-bar-white" class="ratio-fill-white" style="width: 50%;"></div>
+            </div>
+
+            <div class="result-buttons">
+                <button id="btn-result-lobby" type="button" class="edm-btn btn-secondary">⌂ 回到大廳</button>
+                <button id="btn-result-rematch" type="button" class="edm-btn btn-primary">▶ 再來一局</button>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
